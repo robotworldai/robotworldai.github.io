@@ -77,12 +77,11 @@ body.v2 .v2-links :is(a,.btn):hover{color:var(--ink)}
 .v2-tile.playing video{opacity:1}
 .v2-news{display:grid;grid-template-columns:150px 1fr;gap:16px 20px;align-items:start;margin-top:52px;padding:20px 0 30px;border-top:1px solid var(--line)}
 body.v2 .v2-news h2{margin:1px 0 0;font:600 12px/1.6 var(--sans)!important;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
-.v2-news ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px 28px}
-.v2-news li{display:flex;flex-direction:column;gap:3px;font-size:14px;line-height:1.45}
+.v2-news ol{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.v2-news li{display:grid;grid-template-columns:84px minmax(0,1fr) auto;gap:3px 20px;align-items:baseline;font-size:14px;line-height:1.45}
 .v2-news li[hidden]{display:none}
 .v2-news time{font:12px var(--mono);color:var(--muted)}
-.v2-news b{color:var(--accent);font-weight:700;margin-right:4px}
-.v2-news a{color:var(--ink);font-size:13px;font-weight:600;text-decoration:none}
+.v2-news a{color:var(--ink);font-size:13px;font-weight:600;text-decoration:none;white-space:nowrap}
 .v2-news a:hover{text-decoration:underline}
 
 /* Leaderboard */
@@ -238,6 +237,7 @@ body.v2 .card{border-radius:14px}
   .v2-stats{display:grid;grid-template-columns:1fr 1fr;gap:16px}
   .v2-stats div{padding:0;margin:0;border:0}
   .v2-stats dd{font-size:28px}
+  .v2-news li{grid-template-columns:1fr}
   .v2-numbers{grid-template-columns:1fr}
   .v2-numbers div,.v2-numbers div+div{padding:22px 0;border-left:0}
   .v2-numbers div+div{border-top:1px solid var(--line)}
