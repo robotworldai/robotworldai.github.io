@@ -463,19 +463,37 @@
       })));
   }
 
-  function numbers(runs, tasks, paper) {
+  // Findings and the benchmark cards use the CLI-agent results when they load, the paper's five models otherwise.
+  const latestModels = cli => cli && cli.models.map(m => ({name: m.name, solved: new Set(m.solved)}));
+  const solvedByAny = (runs, latest) => latest ? new Set(latest.flatMap(m => [...m.solved])) : new Set(runs.filter(r => r.score === 1).map(key));
+
+  function numbers(runs, tasks, paper, cli) {
     const box = document.getElementById('numbers');
     if (!box) return;
     const N = tasks.size;
-    const any = new Set(runs.filter(r => r.score === 1).map(key));
-    const best = [...paper].sort((a, b) => b.solved.size - a.solved.size)[0];
-    const fails = runs.filter(r => r.score === 0);
-    const stalled = fails.filter(r => /^nonaction/.test(r.stop || '')).length;
+    const latest = latestModels(cli);
+    const models = latest || paper;
+    const any = solvedByAny(runs, latest);
+    const best = [...models].sort((a, b) => b.solved.size - a.solved.size)[0];
     const loco = [...tasks.values()].filter(r => r.domain === 'locomotion');
+    let third;
+    if (latest) {
+      // CLI agents run without the paper's non-action limit, so its share of failures has no counterpart here.
+      const s = latest.map(m => m.solved.size).sort((a, b) => a - b), h = s.length >> 1;
+      const mid = s.length % 2 ? s[h] : (s[h - 1] + s[h]) / 2;
+      third = [(100 * mid / N).toFixed(1) + '%', t(`median success rate across the ${s.length} models (${mid} of ${N} tasks)`, `${s.length} 个模型的成功率中位数（${N} 题完成 ${mid} 题）`)];
+      const intro = box.parentElement.querySelector('.intro');
+      if (intro) intro.textContent = t(`Latest results: ${s.length} models, ${N} tasks, one attempt each, as of ${cli.as_of}.`,
+        `最新结果：${s.length} 个模型，${N} 道题，每题一次尝试，数据截至 ${cli.as_of}。`);
+    } else {
+      const fails = runs.filter(r => r.score === 0);
+      const stalled = fails.filter(r => /^nonaction/.test(r.stop || '')).length;
+      third = [Math.round(100 * stalled / fails.length) + '%', t(`of ${fails.length} failed attempts were stopped by the non-action limit: too many turns without a control step`, `的失败（共 ${fails.length} 次）是被“非动作上限”叫停的：连续或累计太多轮没有执行控制步`)];
+    }
     const items = [
-      [`${N - any.size}/${N}`, t(`tasks were not solved by any of the ${paper.length} models`, `道题，${paper.length} 个模型都没有完成`)],
+      [`${N - any.size}/${N}`, t(`tasks were not solved by any of the ${models.length} models`, `道题，${models.length} 个模型都没有完成`)],
       [(100 * best.solved.size / N).toFixed(1) + '%', t(`best success rate (${best.name}, ${best.solved.size} of ${N} tasks)`, `最高成功率（${best.name}，${N} 题完成 ${best.solved.size} 题）`)],
-      [Math.round(100 * stalled / fails.length) + '%', t(`of ${fails.length} failed attempts were stopped by the non-action limit: too many turns without a control step`, `的失败（共 ${fails.length} 次）是被“非动作上限”叫停的：连续或累计太多轮没有执行控制步`)],
+      third,
       [`${loco.filter(r => any.has(key(r))).length}/${loco.length}`, t('legged and wheel-legged locomotion tasks were solved by at least one model', '道足式与轮足运动任务，被至少一个模型完成')],
     ];
     box.replaceChildren(...items.map(([b, s]) => el('div', {}, el('b', {}, b), el('span', {}, s))));
@@ -490,12 +508,12 @@
       }));
   }
 
-  function benches(runs, tasks) {
+  function benches(runs, tasks, cli) {
     const box = document.getElementById('bench-cards');
     if (!box) return;
     const groups = new Map();
     for (const r of tasks.values()) groups.set(r.bench, [...(groups.get(r.bench) || []), r]);
-    const any = new Set(runs.filter(r => r.score === 1).map(key));
+    const any = solvedByAny(runs, latestModels(cli));
     const list = [...groups].sort(([a, x], [b, y]) => ORDER.indexOf(x[0].domain) - ORDER.indexOf(y[0].domain) || y.length - x.length || a.localeCompare(b));
     box.replaceChildren(...list.map(([bench, rs]) => {
       const rep = rs.find(r => r.task === COVER[bench]) || rs.find(r => r.score === 1 && r.poster) || rs.find(r => r.poster) || rs[0];
@@ -534,12 +552,15 @@
         solved: new Set(own.filter(r => r.score === 1).map(key)), runs: Object.fromEntries(own.map(r => [key(r), r]))};
     });
     const asOf = (data.astra_generated || '').slice(0, 10);
-    numbers(runs, tasks, paper);
-    benches(runs, tasks);
+    cliData.then(cli => {
+      numbers(runs, tasks, paper, cli);
+      benches(runs, tasks, cli);
+      reveal(document.querySelectorAll('#numbers > div, #bench-cards > article'));
+    });
     const show = board(tasks);
     reveal([
       ...document.querySelectorAll('main > section:not(#gallery):not(#embodiments) > .wrap > :not(#lb):not(#numbers):not(#bench-cards):not(.home-findings):not(.flow):not(.rules)'),
-      ...document.querySelectorAll('#numbers > div, #bench-cards > article, .home-findings > article, .flow > li, .rules > article'),
+      ...document.querySelectorAll('.home-findings > article, .flow > li, .rules > article'),
     ]);
     // Without the CLI-agent results the board falls back to the paper's five models. The board waits for the
     // usage files too, since ties on solve count are ordered by cost.
