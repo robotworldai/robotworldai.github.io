@@ -133,4 +133,22 @@
     if (iso) document.querySelectorAll('[data-updated]').forEach(n => n.textContent =
       new Date(iso).toLocaleString('sv-SE', {timeZone: 'Asia/Shanghai', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit'}) + t(' (UTC+8)', '（北京时间）'));
   }).catch(e => document.querySelectorAll('.chart-body').forEach(b => b.textContent = 'Failed to load data: ' + e));
+
+  // Headings, figures and recording rows fade in the first time they scroll into view (styles in v2.css);
+  // chart bars that already grew while off screen grow again as their figure appears.
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
+    const io = new IntersectionObserver(entries => entries.filter(e => e.isIntersecting).forEach((e, i) => {
+      const n = e.target, d = Math.min(i, 4);
+      io.unobserve(n);
+      n.getAnimations({subtree: true}).forEach(a => { if (a instanceof CSSAnimation) a.currentTime = 0; });
+      n.style.setProperty('--d', d);
+      n.classList.add('v2-in');
+      setTimeout(() => { n.classList.remove('v2-reveal', 'v2-in'); n.style.removeProperty('--d'); }, 1000 + d * 90);
+    }), {rootMargin: '0px 0px -8% 0px'});
+    document.querySelectorAll('.post > section > :is(h2, figure, .clips, .finding-list, .table-scroll)').forEach(n => {
+      if (n.getBoundingClientRect().top < innerHeight) return;
+      n.classList.add('v2-reveal');
+      io.observe(n);
+    });
+  }
 })();

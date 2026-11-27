@@ -7,8 +7,7 @@ const DOMAINS = {
   aerial: {name: '无人机飞行', en: 'Aerial', c: '#c99a2e'},
 };
 const MODELS = ['Astra', 'Opus', 'K3', 'DPSK', 'Gemini'];
-const HERO_IDS = ['20', '62', '70', '10', '05', '37', '09', '82'];
-const state = {domain: 'all', model: 'Astra', score: 'all'};
+const state = {domain: 'all', model: 'Astra', score: 'all', q: ''};
 const requestedModel = new URLSearchParams(location.search).get('model');
 if (MODELS.includes(requestedModel)) state.model = requestedModel;
 
@@ -28,60 +27,14 @@ const pct = (a, b) => b ? (100 * a / b).toFixed(1) + '%' : '—';
 const scoreBadge = s => s === 1 ? el('span', {class: 's1'}, '成功') : s === 0 ? el('span', {class: 's0'}, '失败') : el('span', {class: 'sn'}, '未评分');
 const stopClass = r => r.stop === 'reached step budget' ? 'stop horizon' : 'stop';
 
-function summarize(runs) {
-  const scored = runs.filter(r => r.score !== null);
-  return {n: runs.length, scored: scored.length, hit: scored.filter(r => r.score === 1).length};
-}
-
-function hero(runs) {
-  const grid = document.getElementById('hero-videos');
-  const byId = Object.fromEntries(runs.filter(r => r.model === 'Astra').map(r => [r.id.replace(/^astra-/, ''), r]));
-  HERO_IDS.map(i => byId[i]).filter(r => r && r.video).forEach((r, i) => {
-    const v = el('video', {muted: true, loop: true, playsinline: true, autoplay: true, preload: 'metadata', poster: r.poster, src: r.video, style: `animation-delay:${i * .12}s`});
-    v.muted = true;
-    grid.append(v);
-  });
-}
-
-function stats(data, astra) {
-  const box = document.getElementById('hero-stats');
-  [[data.registered, '每模型题数'], [8, '类机器人形态'], [Object.keys(DOMAINS).length, '任务领域']]
-    .forEach(([b, s]) => box.append(el('div', {}, el('b', {}, b), el('span', {}, s))));
-}
-
-function coverage(data, astra) {
-  document.getElementById('coverage-intro').textContent = '五类任务领域，操作与移动操作分别统计。每道任务只属于一个领域，条形长度表示题目数量。';
-  document.getElementById('benches').remove();
-}
-
-// 得分统一以 84 题为分母；已评分进度单独用进度条显示。
 const FULL = {Astra: 'GPT-6 Astra', Opus: 'Opus 5.5', K3: 'Kimi K3', DPSK: 'DeepSeek V4.1 Flash', Gemini: 'Gemini 3.8 Flash'};
-const meter = (a, b, cls) => el('span', {class: 'meter ' + (cls || '')}, el('i', {style: `width:${b ? 100 * a / b : 0}%`}));
-function board(data, runs, usage) {
-  const U = usage || {};
-  const tok = v => v >= 1e9 ? (v / 1e9).toFixed(2) + 'B' : Math.round(v / 1e6) + 'M';
-  const t = document.getElementById('board');
-  t.append(el('tr', {}, ['模型', '成功率', 'Tokens', '费用'].map((h, i) => el('th', {class: i >= 1 ? 'n' : null}, h))));
-  for (const m of MODELS) {
-    const rs = runs.filter(r => r.model === m), s = summarize(rs);
-    t.append(el('tr', {},
-      el('td', {}, el('b', {}, FULL[m])),
-      el('td', {class: 'n'}, el('b', {}, pct(s.hit, data.registered)), meter(s.hit, data.registered)),
-      (() => { // per-task mean over scored runs with recorded usage, scaled to all tasks
-        const us = rs.filter(r => r.score !== null && U[r.id] && !U[r.id].zero).map(r => U[r.id]);
-        const k = us.length ? data.registered / us.length : 0;
-        const priced = us.filter(u => u.cost != null);
-        return [el('td', {class: 'n'}, us.length ? tok(k * us.reduce((a, u) => a + u.totalTokens, 0)) : '\u2014'),
-          el('td', {class: 'n'}, priced.length ? '$' + Math.round(data.registered / priced.length * priced.reduce((a, u) => a + u.cost, 0)).toLocaleString('en-US') : '\u2014')]; })()));
-  }
-}
 
 function paired(runs) {
   const key = r => r.bench + '/' + r.task;
   const astra = Object.fromEntries(runs.filter(r => r.model === 'Astra').map(r => [key(r), r]));
   const others = runs.filter(r => r.model !== 'Astra');
   const keys = [...new Set(others.map(key))].filter(k => astra[k]);
-  document.getElementById('paired-note').textContent = `· ${keys.length} 题。每格：结果 · 实际执行控制步 / 步数上限（条形 = 预算使用比例）。未评分的题暂无步数。点击格子播放录像。`;
+  document.getElementById('paired-note').textContent = `· ${keys.length} 题。每格：结果 · 已执行控制步 / 步数上限。点击格子播放录像。`;
   const t = document.getElementById('paired');
   t.append(el('tr', {}, el('th', {}, '任务'), MODELS.map(m => el('th', {}, RWPlayer.fullName(m)))));
   for (const k of keys) {
@@ -113,7 +66,7 @@ function seg(id, opts, field) {
 let ALL = [];
 function card(r, i) {
   const thumb = el('div', {class: 'thumb'},
-    r.poster ? el('img', {src: r.poster, alt: '', loading: 'lazy'}) : null,
+    r.poster ? el('img', {src: RWPlayer.thumb(r), alt: '', loading: 'lazy', decoding: 'async'}) : null,
     scoreBadge(r.score), r.views > 1 ? el('span', {class: 'views'}, `${r.views} 视角`) : null);
   const a = el('div', {class: 'card', style: `animation-delay:${Math.min(i, 24) * 25}ms`},
     thumb,
@@ -135,7 +88,8 @@ function card(r, i) {
 function render() {
   const rs = ALL.filter(r => r.model === state.model)
     .filter(r => state.domain === 'all' || r.domain === state.domain)
-    .filter(r => state.score === 'all' || String(r.score) === state.score || (state.score === 'none' && r.score === null));
+    .filter(r => state.score === 'all' || String(r.score) === state.score || (state.score === 'none' && r.score === null))
+    .filter(r => !state.q || [r.title_en, r.title, r.bench_name, r.task, r.id].join(' ').toLowerCase().includes(state.q));
   const box = document.getElementById('cards');
   box.replaceChildren(...rs.slice(0, state.shown).map(card));
   document.getElementById('gallery-count').textContent = `${rs.length} 条 · ${state.model}`;
@@ -148,13 +102,14 @@ function setupMore() {
   const more = el('button', {type: 'button', id: 'more-cards', class: 'more-btn', onclick: () => { state.shown += 24; render(); }});
   document.getElementById('cards').after(more);
   document.getElementById('filters').addEventListener('click', e => { if (e.target.closest('button')) state.shown = 12; }, true);
+  const q = document.getElementById('task-search');
+  if (q) q.addEventListener('input', () => { state.q = q.value.trim().toLowerCase(); state.shown = 12; render(); });
 }
 const bjt = iso => iso ? new Date(iso).toLocaleString('sv-SE', {timeZone: 'Asia/Shanghai', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit'}) + '（北京时间）' : '—';
 
-fetch('/data/data.json', {cache: 'no-cache'}).then(r => r.json()).then(data => {
+RWData('/data/data.json').then(data => {
   ALL = data.runs;
-  const astra = ALL.filter(r => r.model === 'Astra');
-  hero(ALL); stats(data, astra); coverage(data, astra); fetch('/data/usage.json', {cache: 'no-cache'}).then(r => r.ok ? r.json() : {}).catch(() => ({})).then(u => board(data, ALL, u)); paired(ALL);
+  paired(ALL);
   seg('f-model', MODELS.map(m => [m, FULL[m]]), 'model');
   seg('f-domain', [['all', '全部领域'], ...Object.entries(DOMAINS).map(([k, d]) => [k, d.name])], 'domain');
   seg('f-score', [['all', '全部'], ['1', '成功'], ['0', '失败'], ['none', '未评分']], 'score');

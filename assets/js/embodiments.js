@@ -19,7 +19,7 @@
     if (!response.ok) throw new Error(path + ": " + response.status);
     return response.json();
   };
-  Promise.all([fetchJSON("/data/embodiments.json"), fetchJSON("/data/data.json")]).then(([catalog, data]) => {
+  Promise.all([fetchJSON("/data/embodiments.json"), RWData("/data/data.json")]).then(([catalog, data]) => {
     const configurations = catalog.robots;
     const robots = catalog.embodiments.map(body => ({
       ...configurations.find(r => r.id === body.configurationIds[0]), ...body,

@@ -97,6 +97,7 @@
     imageLink.rel = 'noopener';
     imageLink.setAttribute('aria-label', zh ? '放大微信群二维码' : 'Open full-size WeChat QR code');
     const qr = document.createElement('img');
+    qr.loading = 'lazy';
     qr.src = imageLink.href;
     qr.alt = zh ? 'RobotWorld 微信群二维码' : 'RobotWorld WeChat group QR code';
     imageLink.append(qr);

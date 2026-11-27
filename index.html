@@ -5,38 +5,101 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self'; media-src 'self'; style-src 'self'; script-src 'self'; connect-src 'self'; base-uri 'none'; object-src 'none'">
 <title>RobotWorld · Benchmarking Multimodal Agents for Robot Use</title>
+<meta name="description" content="RobotWorld benchmarks multimodal agents that use robots through tools: 84 tasks from 20 robotics benchmarks, 18 embodiments, scored by hidden evaluators.">
 <link rel="stylesheet" href="/assets/css/home.css?v=20261008-mint">
 <link rel="stylesheet" href="/assets/css/theme.css?v=20261008-community">
 <link rel="stylesheet" href="/assets/css/protocol-visuals.css">
-<link rel="stylesheet" href="/assets/css/charts.css?v=20261007-bar-layout2">
 <link rel="stylesheet" href="/assets/css/embodiments.css?v=20261008-cleanup-v7">
-<script src="/assets/js/theme.js?v=20261029-community"></script>
+<link rel="stylesheet" href="/assets/css/v2.css?v=20261127a">
+<script src="/assets/js/theme.js?v=20261126"></script>
 </head>
-<body>
+<body class="v2">
 <nav class="topnav"><a class="brand" href="#top">RobotWorld</a>
-  <div class="page-tabs"><a href="/" aria-current="page">Home</a><a href="/blog/">Blog</a></div><div><a href="/zh/">中文</a><a href="#overview">Overview</a><a href="#embodiments">Embodiments</a><a href="#benchmark">Benchmark</a><a href="#leaderboard">Results</a><a href="#gallery">Tasks</a><a href="#protocol">Protocol</a></div></nav>
+  <div class="page-tabs"><a href="/" aria-current="page">Home</a><a href="/blog/">Blog</a></div><div><a href="/zh/">中文</a><a href="#leaderboard">Leaderboard</a><a href="#key-findings">Findings</a><a href="#benchmark">Benchmarks</a><a href="#gallery">Tasks</a><a href="#embodiments">Embodiments</a><a href="#protocol">Protocol</a></div></nav>
 
-<header id="top" class="hero dark">
-  <div class="hero-grid" id="hero-videos" aria-hidden="true"></div>
-  <div class="hero-shade"></div>
-  <div class="hero-copy">
-    <p class="kicker">Project page · 2026-10</p>
-    <h1>RobotWorld</h1>
-    <p class="subtitle">Benchmarking Multimodal Agents for Robot Use<br>Across Diverse Tasks and Embodiments</p>
-    <p class="lede">A single multimodal agent controls arms, dexterous hands, humanoids, quadrupeds, cars and drones in simulation, using only public observation and action tools. Hidden evaluators score each episode.</p>
-    <div class="cta"><a class="btn solid" href="#showreel"><svg class="btn-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m10 8 6 4-6 4Z"/></svg>Video</a><a class="btn solid" href="#gallery"><svg class="btn-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Explore tasks</a><a class="btn solid" href="#leaderboard"><svg class="btn-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 4v16h16M8 15v-4m5 4V7m5 8v-6"/></svg>See results</a><a class="btn solid" href="https://arxiv.org/abs/2610.10409"><svg class="btn-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9Zm0 0v6h6M8 13h8m-8 4h6"/></svg>Paper</a><a class="btn solid" href="https://github.com/robotworldai/robotworld"><svg class="btn-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path fill="currentColor" stroke="none" d="M12 .8a11.2 11.2 0 0 0-3.54 21.83c.56.1.77-.24.77-.54v-2.09c-3.12.68-3.78-1.33-3.78-1.33-.51-1.29-1.25-1.63-1.25-1.63-1.02-.7.08-.69.08-.69 1.13.08 1.73 1.16 1.73 1.16 1 1.72 2.63 1.22 3.27.93.1-.72.39-1.22.71-1.5-2.49-.28-5.11-1.25-5.11-5.54 0-1.23.44-2.23 1.15-3.01-.12-.28-.5-1.43.11-2.97 0 0 .94-.3 3.08 1.15a10.7 10.7 0 0 1 5.61 0c2.14-1.45 3.08-1.15 3.08-1.15.61 1.54.23 2.69.11 2.97.72.78 1.15 1.78 1.15 3.01 0 4.3-2.62 5.26-5.12 5.54.4.35.76 1.03.76 2.08v3.07c0 .3.2.65.77.54A11.2 11.2 0 0 0 12 .8Z"/></svg>Code</a><a class="btn solid" href="https://huggingface.co/papers/2610.10409"><svg class="btn-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="11" r="9" fill="#FFD21E" stroke="#E5A900"/><path d="M8 9h.01M16 9h.01" stroke="#513B19" stroke-width="2.8"/><path d="M8.5 12.5q3.5 4 7 0" stroke="#513B19"/><path d="m2 15 3 1-1-3q0-1 1-1l4 5q1 2-1 4-2 1-4-1l-3-3q-1-2 1-2Zm20 0-3 1 1-3q0-1-1-1l-4 5q-1 2 1 4 2 1 4-1l3-3q1-2-1-2Z" fill="#FFD21E" stroke="#E5A900"/></svg>Hugging Face Papers</a></div>
-    <div class="stats" id="hero-stats"></div>
-    <figure class="showreel" id="showreel">
-      <figcaption><span>RobotWorld in 45 seconds</span><a href="/showreel/en.html">Open video page ↗</a></figcaption>
-      <video controls playsinline preload="metadata" poster="/assets/images/showreel-poster.png?v=20261127a" aria-label="RobotWorld 45-second showreel"><source src="/assets/videos/robotworld_showreel_45s_v3b_en.mp4?v=20261127a" type="video/mp4">Your browser does not support embedded video. <a href="/showreel/en.html">Watch the showreel</a>.</video>
-    </figure>
+<header id="top" class="hero v2-hero">
+  <div class="wrap v2-hero-inner">
+    <div class="hero-copy">
+      <p class="v2-eyebrow">Project page · arXiv 2610.10409</p>
+      <h1>RobotWorld</h1>
+      <p class="v2-hook">Agents already write code and operate computers. <em>Can they use a robot?</em></p>
+      <p class="lede">RobotWorld benchmarks multimodal agents for robot use. One agent controls arms, dexterous hands, humanoids, quadrupeds, cars and drones in simulation through observation and action tools, and hidden evaluators score every episode.</p>
+      <dl class="v2-stats">
+        <div><dt>tasks</dt><dd>84</dd></div>
+        <div><dt>source benchmarks</dt><dd>20</dd></div>
+        <div><dt>embodiments</dt><dd>18</dd></div>
+        <div><dt>task domains</dt><dd>5</dd></div>
+      </dl>
+      <div class="v2-actions">
+        <a class="btn v2-primary" href="#leaderboard">See the leaderboard <span aria-hidden="true">→</span></a>
+        <a class="btn v2-secondary" href="#gallery">Browse tasks</a>
+        <a class="btn v2-secondary" href="#showreel"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m8 5 11 7-11 7Z"/></svg>Watch the 45 s video</a>
+      </div>
+      <div class="cta v2-links">
+        <a href="https://arxiv.org/abs/2610.10409"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9Zm0 0v6h6M8 13h8m-8 4h6"/></svg>Paper</a>
+        <a href="https://github.com/robotworldai/robotworld"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 .8a11.2 11.2 0 0 0-3.54 21.83c.56.1.77-.24.77-.54v-2.09c-3.12.68-3.78-1.33-3.78-1.33-.51-1.29-1.25-1.63-1.25-1.63-1.02-.7.08-.69.08-.69 1.13.08 1.73 1.16 1.73 1.16 1 1.72 2.63 1.22 3.27.93.1-.72.39-1.22.71-1.5-2.49-.28-5.11-1.25-5.11-5.54 0-1.23.44-2.23 1.15-3.01-.12-.28-.5-1.43.11-2.97 0 0 .94-.3 3.08 1.15a10.7 10.7 0 0 1 5.61 0c2.14-1.45 3.08-1.15 3.08-1.15.61 1.54.23 2.69.11 2.97.72.78 1.15 1.78 1.15 3.01 0 4.3-2.62 5.26-5.12 5.54.4.35.76 1.03.76 2.08v3.07c0 .3.2.65.77.54A11.2 11.2 0 0 0 12 .8Z"/></svg>Code</a>
+        <a href="https://huggingface.co/papers/2610.10409"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="11" r="9" fill="#FFD21E" stroke="#E5A900"/><path d="M8 9h.01M16 9h.01" stroke="#513B19" stroke-width="2.8"/><path d="M8.5 12.5q3.5 4 7 0" stroke="#513B19"/></svg>Hugging Face Papers</a>
+      </div>
+    </div>
+    <div class="v2-wall" id="hero-wall" aria-hidden="true"></div>
+  </div>
+  <div class="wrap v2-news" role="region" aria-labelledby="news-title">
+    <h2 id="news-title">What's new</h2>
+    <ol>
+      <li data-preview hidden><time datetime="2026-11-25">2026-11-25</time><span><b>Preview</b>CLI-agent results for 11 models with Codex, Claude Code and Antigravity</span><a href="#leaderboard">View the preview board →</a></li>
+      <li><time datetime="2026-10-08">2026-10-08</time><span>Paper on arXiv, code on GitHub</span><a href="https://arxiv.org/abs/2610.10409">Read the paper →</a></li>
+      <li><time datetime="2026-10-08">2026-10-08</time><span>Embodiment explorer: 18 robots, one action vocabulary</span><a href="#embodiments">Explore embodiments →</a></li>
+      <li><time datetime="2026-10-07">2026-10-07</time><span>Blog: what robot use reveals beyond the score</span><a href="/blog/">Read the blog →</a></li>
+    </ol>
   </div>
 </header>
 
 <main>
-<section id="overview" class="light">
+<section id="leaderboard">
   <div class="wrap">
-    <p class="num">01 / Overview</p>
+    <div class="v2-head">
+      <div>
+        <p class="num">Leaderboard</p>
+        <h2>Which agents can use a robot?</h2>
+        <p class="intro">Share of the 84 tasks each model solves, one attempt per task. Click a row for its domain breakdown and solved tasks.</p>
+      </div>
+    </div>
+    <div class="v2-tabs v2-domains" id="lb-domain" role="group" aria-label="Task domain"></div>
+    <ol class="v2-board" id="lb"></ol>
+    <p class="v2-board-note" id="lb-note"></p>
+    <div class="v2-details">
+      <h3>Cost and efficiency</h3>
+      <p>List price and per-task averages of cost, time, tokens and model calls for every model on the board.</p>
+      <div class="v2-tabs v2-cost-tabs" id="cost-metric" role="group" aria-label="Resource metric"></div>
+      <ol class="v2-board v2-bars" id="cost-bars"></ol>
+      <p class="v2-board-note">Right column: tasks solved. Faded bars: only 1–3 tasks solved, so cost per solved task says little.</p>
+      <details class="v2-fold">
+        <summary>Full data: list prices, medians and 84-task totals</summary>
+        <div class="table-scroll v2-cost-scroll" tabindex="0" aria-label="Scrollable cost and efficiency table"><table class="board v2-cost" id="cost"></table></div>
+      </details>
+    </div>
+  </div>
+</section>
+
+<section id="key-findings" class="v2-alt" aria-labelledby="key-findings-title">
+  <div class="wrap">
+    <p class="num">Findings</p>
+    <h2 id="key-findings-title">What the numbers say</h2>
+    <p class="intro">Paper protocol: five models, 84 tasks, one attempt each.</p>
+    <div class="v2-numbers" id="numbers"></div>
+    <div class="v2-strip" id="domain-strip"></div>
+    <h3 class="v2-beyond">Beyond the score</h3>
+    <div class="home-findings">
+      <article class="home-finding"><span class="home-finding-number">01</span><h3>Perception and control workflows</h3><p>Agents combine visual reasoning with segmentation, camera calibration and dynamics calculations to produce robot actions.</p><a href="/blog/#visual-estimation">Explore the workflows <span aria-hidden="true">→</span></a></article>
+      <article class="home-finding"><span class="home-finding-number">02</span><h3>Where the loop breaks</h3><p>Motion can continue while task progress stops. Cases expose lost object state, stalled subgoals and mistaken completion judgements.</p><a href="/blog/#failures">See the failure mechanisms <span aria-hidden="true">→</span></a></article>
+      <article class="home-finding"><span class="home-finding-number">03</span><h3>Different strategies, different outcomes</h3><p>Astra and Opus organise direct estimation, auxiliary computation and feedback differently in stacking and drone juggling.</p><a href="/blog/#sustained-control">Compare control strategies <span aria-hidden="true">→</span></a></article>
+    </div>
+  </div>
+</section>
+
+<section id="overview">
+  <div class="wrap">
+    <p class="num">How it works</p>
     <h2>How an agent uses a robot</h2>
     <p class="intro">Each task exposes the robot as a set of tools. The agent reads images and state, chooses actions, and receives execution receipts and new observations. Success is judged from evaluator state that the agent never sees.</p>
     <ol class="flow">
@@ -46,71 +109,29 @@
       <li><b>Feedback</b><span>Execution receipts, new observations and remaining budget</span></li>
       <li class="private"><b>Hidden evaluation</b><span>Native checker or world-state-v1, never exposed to the agent</span></li>
     </ol>
-  </div>
-</section>
-
-<section id="embodiments" class="light" aria-labelledby="embodiments-title">
-  <div class="wrap">
-    <p class="num">02 / Embodiments</p>
-    <div class="ea-heading">
-      <div><h2 id="embodiments-title">Diverse Embodiment. One RobotWorld.</h2>
-      <p class="intro">From dexterous manipulation to whole-body motion, driving and flight. A shared control vocabulary connects 18 embodiments and 20 control profiles across all 84 tasks.</p></div>
-      <dl class="ea-summary"><div><dt>control components</dt><dd>12</dd></div><div><dt>embodiments</dt><dd>18</dd></div></dl>
-    </div>
-    <div id="embodiment-atlas"><p class="muted">Loading the embodiment atlas…</p></div>
-    <noscript><p>This interactive atlas requires JavaScript. <a href="/data/embodiments.json">Read the complete robot and action-space catalog</a>.</p></noscript>
-  </div>
-</section>
-
-<section id="benchmark" class="light alt">
-  <div class="wrap">
-    <p class="num">03 / Benchmark</p>
-    <h2>Task coverage</h2>
-    <p class="intro" id="coverage-intro"></p>
-    <div class="rc-fig" id="domains" data-rc="embodiments"></div>
-    <div class="benches" id="benches"></div>
-    <figure class="rc-zoom" aria-label="Task overview video">
-      <video muted loop playsinline preload="metadata" poster="/assets/images/overview-zoom.png" src="/assets/videos/overview-zoom.mp4"></video>
-      <figcaption><span>From four tasks to all 84 · real Astra simulation recordings</span><span>1.5× speed · no audio</span></figcaption>
-    </figure>
-    <figure class="rc-fig" aria-label="The 84 tasks">
-      <figcaption><b>The 84 tasks at a glance</b><span>One thumbnail per task, grouped by domain · click to watch a recording</span></figcaption>
-      <div data-rc="tasks"></div>
+    <figure class="showreel" id="showreel">
+      <figcaption><span>RobotWorld in 45 seconds</span><a href="/showreel/en.html">Open video page ↗</a></figcaption>
+      <video controls playsinline preload="none" poster="/assets/images/showreel-poster.png?v=20261127a" aria-label="RobotWorld 45-second showreel"><source src="/assets/videos/robotworld_showreel_45s_v3b_en.mp4?v=20261127a" type="video/mp4">Your browser does not support embedded video. <a href="/showreel/en.html">Watch the showreel</a>.</video>
     </figure>
   </div>
 </section>
 
-<section id="leaderboard" class="light">
+<section id="benchmark" class="v2-alt">
   <div class="wrap">
-    <p class="num">04 / Results</p>
-    <h2>Results</h2>
-    <figure class="rc-fig" aria-label="Success rate by model and domain">
-      <figcaption><b>Successful tasks by domain</b><span>Segment length = successful tasks in that domain · click a segment to play one of them</span></figcaption>
-      <div data-rc="stacked"></div>
-    </figure>
-    <div class="table-scroll"><table class="board" id="board"></table></div>
-  </div>
-</section>
-
-<section id="key-findings" class="light alt" aria-labelledby="key-findings-title">
-  <div class="wrap">
-    <p class="num">05 / Key findings</p>
-    <h2 id="key-findings-title">Key findings</h2>
-    <p class="intro">What robot use reveals beyond the score.</p>
-    <div class="home-findings">
-      <article class="home-finding"><span class="home-finding-number">01</span><h3>Perception and control workflows</h3><p>Agents combine visual reasoning with segmentation, camera calibration and dynamics calculations to produce robot actions.</p><a href="/blog/#visual-estimation">Explore the workflows <span aria-hidden="true">→</span></a></article>
-      <article class="home-finding"><span class="home-finding-number">02</span><h3>Where the loop breaks</h3><p>Motion can continue while task progress stops. Cases expose lost object state, stalled subgoals and mistaken completion judgements.</p><a href="/blog/#failures">See the failure mechanisms <span aria-hidden="true">→</span></a></article>
-      <article class="home-finding"><span class="home-finding-number">03</span><h3>Different strategies, different outcomes</h3><p>Astra and Opus organise direct estimation, auxiliary computation and feedback differently in stacking and drone juggling.</p><a href="/blog/#sustained-control">Compare control strategies <span aria-hidden="true">→</span></a></article>
-    </div>
+    <p class="num">Benchmarks</p>
+    <h2>84 tasks from 20 robotics benchmarks</h2>
+    <p class="intro">Every task comes from an open-source simulator or benchmark and keeps its native success check where one exists; 16 redesigned scenes are judged from world state. “Solved” counts tasks finished by at least one of the five paper models. Click an image to watch a recording.</p>
+    <div class="v2-benches" id="bench-cards"></div>
   </div>
 </section>
 
 <section id="gallery" class="dark band">
   <div class="wrap">
-    <p class="num">06 / Tasks &amp; Recordings</p>
+    <p class="num">Tasks &amp; recordings</p>
     <h2>Task gallery</h2>
     <p class="intro">Hover to preview a recording; click to watch it full size.</p>
     <div class="filters" id="filters">
+      <input type="search" id="task-search" class="v2-search" placeholder="Search tasks: drawer, drone, soccer…" aria-label="Search tasks">
       <div class="seg" id="f-model"></div>
       <div class="seg" id="f-domain"></div>
       <div class="seg" id="f-score"></div>
@@ -125,9 +146,22 @@
   </div>
 </section>
 
-<section id="protocol" class="light">
+<section id="embodiments" class="light" aria-labelledby="embodiments-title">
   <div class="wrap">
-    <p class="num">07 / Protocol</p>
+    <p class="num">Embodiments</p>
+    <div class="ea-heading">
+      <div><h2 id="embodiments-title">Diverse Embodiment. One RobotWorld.</h2>
+      <p class="intro">From dexterous manipulation to whole-body motion, driving and flight. A shared control vocabulary connects 18 embodiments and 20 control profiles across all 84 tasks.</p></div>
+      <dl class="ea-summary"><div><dt>control components</dt><dd>12</dd></div><div><dt>embodiments</dt><dd>18</dd></div></dl>
+    </div>
+    <div id="embodiment-atlas"><p class="muted">Loading the embodiment atlas…</p></div>
+    <noscript><p>This interactive atlas requires JavaScript. <a href="/data/embodiments.json">Read the complete robot and action-space catalog</a>.</p></noscript>
+  </div>
+</section>
+
+<section id="protocol" class="v2-alt">
+  <div class="wrap">
+    <p class="num">Protocol</p>
     <h2>Evaluation protocol</h2>
     <div class="rules">
       <article><h3>Two kinds of steps</h3><p><b>Control steps</b> are physical simulation steps actually executed, bounded by the task budget. <b>Trace record indices</b> number logged events. The two are different.</p></article>
@@ -140,9 +174,9 @@
   </div>
 </section>
 
-<section id="cite" class="light alt">
+<section id="cite" class="light">
   <div class="wrap">
-    <p class="num">08 / Citation</p>
+    <p class="num">Citation</p>
     <pre class="bib">@misc{yang2026robotworld,
   title         = {{RobotWorld}: Benchmarking Multimodal Agents for Robot Use
                    Across Diverse Tasks and Embodiments},
@@ -165,11 +199,11 @@
 </section>
 </main>
 <footer><span id="foot"></span></footer>
-<script src="/assets/js/player.js?v=20261007-outcomes"></script>
-<script src="/assets/js/home.js?v=20261007-outcomes"></script>
-<script src="/assets/js/result-views.js?v=20261007-outcomes"></script>
-<script src="/assets/js/protocol-visuals.js?v=20261007-outcomes"></script>
-<script src="/assets/js/charts.js?v=20261007-outcomes"></script>
-<script src="/assets/js/embodiments.js?v=20261008-cleanup-v7"></script>
+<script src="/assets/js/data.js?v=20261126"></script>
+<script src="/assets/js/player.js?v=20261126"></script>
+<script src="/assets/js/home.js?v=20261127b"></script>
+<script src="/assets/js/protocol-visuals.js?v=20261126"></script>
+<script src="/assets/js/v2.js?v=20261127f"></script>
+<script src="/assets/js/embodiments.js?v=20261126"></script>
 </body>
 </html>

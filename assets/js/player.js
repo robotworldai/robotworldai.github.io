@@ -7,6 +7,8 @@ window.RWPlayer = (() => {
   const fullName = m => ({Astra:'GPT-6 Astra', Opus:'Opus 5.5', K3:'Kimi K3', DPSK:'DeepSeek V4.1 Flash', Gemini:'Gemini 3.8 Flash'})[m] || m;
   const isInitialFrame = r => r.media_status === 'initial';
   const canPlay = r => Boolean(r.video) && (!r.media_status || r.media_status === 'video' || isInitialFrame(r));
+  // 640px WebP copies of the PNG posters; the full PNG stays for the single-frame fallback.
+  const thumb = r => r.poster ? r.poster.replace('/assets/recordings/', '/assets/thumbs/').replace(/\.png$/, '.webp') : '';
   const mediaLabel = r => isInitialFrame(r)
     ? (canPlay(r) ? t('Play recording · Single frame', '播放录像 · 单帧') : t('Single frame only', '仅单帧画面'))
     : r.media_status === 'unavailable' ? t('Recording unavailable', '录像不可用')
@@ -51,7 +53,7 @@ window.RWPlayer = (() => {
     };
     if (canPlay(r)) {
       const v = document.createElement('video');
-      Object.assign(v, {src: r.video, poster: r.poster || '', controls: true, autoplay: true, muted: true, playsInline: true});
+      Object.assign(v, {src: r.video, poster: thumb(r), controls: true, autoplay: true, muted: true, playsInline: true});
       v.addEventListener('error', () => { if (media.contains(v)) fallback(); }, {once: true});
       media.replaceChildren(v);
     } else {
@@ -75,5 +77,5 @@ window.RWPlayer = (() => {
     node.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(r); } });
     return node;
   }
-  return {open, bind, isInitialFrame, canPlay, mediaLabel, fullName};
+  return {open, bind, isInitialFrame, canPlay, mediaLabel, fullName, thumb};
 })();
