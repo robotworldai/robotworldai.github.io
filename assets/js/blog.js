@@ -1,5 +1,6 @@
 'use strict';
-// Blog figures are drawn from the homepage data.json so numbers never drift from the results table.
+// Blog figures are drawn from the homepage data files (data.json for this report's five models, cli-agents.json for
+// the latest results) so numbers never drift from the results table.
 (() => {
   const zh = document.documentElement.lang.startsWith('zh');
   const t = (en, cn) => zh ? cn : en;
@@ -99,7 +100,53 @@
     });
   }
 
-  function narrative(R) {
+  // Latest CLI-agent results on the same 84 tasks: fills the notes marked "Latest results" and returns two TL;DR lines.
+  function latest(R, cli) {
+    const key = r => `${r.bench}-${r.task}`;
+    const tasks = R.filter(r => r.model === 'Astra');
+    const N = tasks.length, pct = n => (100 * n / N).toFixed(1) + '%';
+    const ms = cli.models.map(m => ({...m, solved: new Set(m.solved)})).sort((a, b) => b.solved.size - a.solved.size);
+    const any = new Set(ms.flatMap(m => [...m.solved]));
+    const own = m => R.filter(r => r.model === m && r.score === 1).length;
+    const paperBest = Math.max(...MODELS.map(own)), paperAny = new Set(R.filter(r => r.score === 1).map(key)).size;
+    const doms = DOMAINS.map(([k, en, cn]) => {
+      const ks = tasks.filter(r => r.domain === k).map(key);
+      return {k, ks, name: t(en.toLowerCase(), cn), n: ks.filter(x => any.has(x)).length};
+    });
+    const least = [...doms].sort((a, b) => a.n / a.ks.length - b.n / b.ks.length)[0];
+    const label = () => el('b', {}, t('Latest results', '最新结果'));
+    const fill = (name, ...kids) => document.querySelectorAll(`[data-latest="${name}"]`).forEach(n => { n.replaceChildren(...kids); n.hidden = false; });
+
+    // The paragraph above the domain chart singles out mobile manipulation, so its best latest model is named too.
+    const mob = doms.find(d => d.k === 'mobile');
+    const [mm, mn] = ms.map(m => [m, mob.ks.filter(x => m.solved.has(x)).length]).sort((a, b) => b[1] - a[1])[0];
+    const parts = doms.map(d => t(`${d.name} ${d.n} of ${d.ks.length}`, `${d.name} ${d.n}/${d.ks.length}`) +
+      (d === mob && mn ? t(` (${mn} by ${mm.name})`, `（${mm.name} 完成 ${mn} 道）`) : ''));
+    const caveat = (cli.caveat || {})[zh ? 'zh' : 'en'];
+    fill('domains', label(), t(`, tasks solved by at least one of the ${ms.length} models: ${parts.join(', ')}.`,
+      `：${ms.length} 个模型中至少一个完成的题数，${parts.join('，')}。`) + (caveat ? t(' ', '') + caveat : ''));
+
+    const [a, b] = ms, both = [...a.solved].filter(k => b.solved.has(k)).length;
+    fill('overlap', label(), t(`: the top two, ${a.name} and ${b.name}, share ${both} solved tasks. ${a.name} alone solves ${a.solved.size - both}, ${b.name} alone solves ${b.solved.size - both}; neither solves ${N - a.solved.size - b.solved.size + both}.`,
+      `：排名前两位的 ${a.name} 与 ${b.name} 共同解出 ${both} 题；${a.name} 独有成功 ${a.solved.size - both} 题，${b.name} 独有成功 ${b.solved.size - both} 题，两者均未解出 ${N - a.solved.size - b.solved.size + both} 题。`));
+
+    const agents = [...new Set(ms.map(m => m.agent))];
+    const same = MODELS.map(m => [m, ms.find(c => c.name === RWPlayer.fullName(m) || c.name.endsWith(' ' + RWPlayer.fullName(m)))]).find(([, c]) => c);
+    fill('compare', t(`The latest results come from a separate round: a different, mostly newer set of models, each working through a CLI agent (${new Intl.ListFormat('en', {type: 'disjunction'}).format(agents)}).`,
+      `最新结果来自另一轮运行：模型组合不同、多为更新的版本，各自通过 CLI 智能体（${agents.join('、')}）完成任务。`) +
+      (same ? t(` The same model can score differently in the two rounds: ${RWPlayer.fullName(same[0])} solves ${own(same[0])} tasks in this report and ${same[1].solved.size} in the latest results (${same[1].agent}).`,
+        `同一个模型在两轮中的成绩也会不同：${RWPlayer.fullName(same[0])} 在本报告中完成 ${own(same[0])} 题，在最新结果中（${same[1].agent}）完成 ${same[1].solved.size} 题。`) : ''));
+
+    const above = ms.filter(m => m.solved.size > paperBest).length;
+    return [
+      [label(), t(` (as of ${cli.as_of}): ${a.name} leads ${ms.length} models at ${pct(a.solved.size)} (${a.solved.size} of ${N} tasks), and ${above} of the ${ms.length} score above this report's best of ${pct(paperBest)}.`,
+        `（数据截至 ${cli.as_of}）：${ms.length} 个模型中 ${a.name} 最高，成功率 ${pct(a.solved.size)}（${N} 题完成 ${a.solved.size} 题）；其中 ${above} 个模型超过了本报告的最高成功率 ${pct(paperBest)}。`)],
+      t(`${N - any.size} of ${N} tasks remain unsolved by all ${ms.length} models; in this report, ${N - paperAny} were unsolved by all ${MODELS.length}. The least solved domain is ${least.name}: ${least.n} of ${least.ks.length} tasks.`,
+        `${N} 题中仍有 ${N - any.size} 题，${ms.length} 个模型都没有完成；本报告的 ${MODELS.length} 个模型都没完成的有 ${N - paperAny} 题。完成最少的领域是${least.name}：${least.ks.length} 题完成 ${least.n} 题。`),
+    ];
+  }
+
+  function narrative(R, cli) {
     const put = (key, text) => document.querySelectorAll(`[data-summary="${key}"]`).forEach(n => n.textContent = text);
     const scoreText = MODELS.map(m => {
       const rs = R.filter(r => r.model === m);
@@ -111,9 +158,10 @@
     const both = [...A].filter(k => O.has(k)).length;
     const overlapText = t(`GPT-6 Astra and Opus 5.5 share ${both} successful tasks. GPT-6 Astra alone solves ${A.size-both}, Opus 5.5 alone solves ${O.size-both}; neither solves ${a.length-A.size-O.size+both}.`,
       `GPT-6 Astra 与 Opus 5.5 共同解出 ${both} 题；GPT-6 Astra 独有成功 ${A.size-both} 题，Opus 5.5 独有成功 ${O.size-both} 题，两者均未解出 ${a.length-A.size-O.size+both} 题。`);
-    put('scores', scoreText); put('overlap', overlapText);
+    put('scores', (cli ? t('This report: ', '本报告：') : '') + scoreText); put('overlap', overlapText);
     const coverage = t(`${R.filter(r => r.score !== null).length} selected task results across ${MODELS.length} models.`, `${MODELS.length} 个模型共 ${R.filter(r => r.score !== null).length} 条已计分结果。`);
-    document.querySelectorAll('[data-summary="tldr"]').forEach(n => n.replaceChildren(...[coverage, scoreText, overlapText].map(s => el('li', {}, s))));
+    const lines = cli ? [...latest(R, cli), [el('b', {}, t('This report', '本报告')), t(': ', '：') + scoreText], overlapText] : [coverage, scoreText, overlapText];
+    document.querySelectorAll('[data-summary="tldr"]').forEach(n => n.replaceChildren(...lines.map(s => el('li', {}, s))));
     put('failures', MODELS.map(m => {
       const n = R.filter(r => r.model === m && (r.stop || '').includes('nonaction')).length;
       return t(`${RWPlayer.fullName(m)}: ${n} attempts stopped at a non-action limit`, `${RWPlayer.fullName(m)}：${n} 条尝试因非动作上限结束`);
@@ -126,9 +174,11 @@
       '主页提供 tokens 与按公开标价估算的 token 推理费用。运行时长包含仿真、推理和 API 等待，不等于模型本身的速度。'));
   }
 
-  fetch('/data/data.json', {cache: 'no-cache'}).then(r => r.json()).then(data => {
+  // Without the latest results the post shows this report's figures only.
+  const cliData = fetch('/data/cli-agents.json', {cache: 'no-cache'}).then(r => r.ok ? r.json() : null).catch(() => null);
+  Promise.all([fetch('/data/data.json', {cache: 'no-cache'}).then(r => r.json()), cliData]).then(([data, cli]) => {
     const R = data.runs;
-    narrative(R); models(R); domains(R); overlap(R); clips(R);
+    narrative(R, cli); models(R); domains(R); overlap(R); clips(R);
     const iso = data.opusk3_generated || data.astra_generated;
     if (iso) document.querySelectorAll('[data-updated]').forEach(n => n.textContent =
       new Date(iso).toLocaleString('sv-SE', {timeZone: 'Asia/Shanghai', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit'}) + t(' (UTC+8)', '（北京时间）'));

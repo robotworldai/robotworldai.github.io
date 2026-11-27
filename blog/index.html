@@ -20,7 +20,7 @@
     <p class="num">RobotWorld · Experiment report 01 · Preliminary</p>
     <h1>One agent, 84 robot tasks</h1>
     <p class="dek">Arms, dexterous hands, household robots, legged robots, cars and drones. Multimodal models, same tools, no demonstrations, no fine-tuning.</p>
-    <p class="byline">October 4, 2026 · RobotWorld team · Data snapshot <span data-updated>2026-10-04 12:52 (UTC+8)</span></p>
+    <p class="byline">October 4, 2026 (updated November 27) · RobotWorld team · Data snapshot <span data-updated>2026-10-04 12:52 (UTC+8)</span></p>
   </header>
 
   <figure class="post-video">
@@ -32,7 +32,7 @@
     <h2>TL;DR</h2>
     <p>Each task scores 0 or 1. These statistics use the same result data as the homepage.</p><ul class="tldr" data-summary="tldr"></ul>
     <p>RobotWorld asks a simple question: if you give a general multimodal agent a robot as a set of tools, can it get the job done? The agent sees camera images and robot state, sends actions, and gets back execution receipts. A hidden evaluator, which the agent never sees, decides the score.</p>
-    <p>Models were run in different batches and with different reasoning-effort settings. Final scores follow the prescribed task budgets. We report these settings alongside the results and recordings so that comparisons can be interpreted in context.</p>
+    <p>Unless marked as latest results, the figures and cases below come from this report's five models. They were run in different batches and with different reasoning-effort settings. Final scores follow the prescribed task budgets. We report these settings alongside the results and recordings so that comparisons can be interpreted in context.</p>
   </section>
 
   <section id="setup">
@@ -78,6 +78,7 @@
       <figcaption><b>Successful tasks by domain</b><span>Number solved / tasks in domain</span></figcaption>
       <div class="chart-body"></div>
     </figure>
+    <p data-latest="domains" hidden></p>
   </section>
 
   <section id="overlap">
@@ -87,6 +88,7 @@
       <figcaption><b>Who solved what</b><span>GPT-6 Astra vs Opus 5.5</span></figcaption>
       <div class="chart-body"></div>
     </figure>
+    <p data-latest="overlap" hidden></p>
   </section>
 
   <section id="success">
@@ -146,12 +148,12 @@
 
   <section id="limitations">
     <h2>Limitations</h2>
-    <ul><li>One selected result per model and task; infrastructure retries are not counted twice.</li><li>Reasoning effort, batches and non-action protocols differ across models; interpret scores with their experimental settings.</li><li><span data-summary="adjudicated"></span></li><li>The completed Shell-on cohort is used for the corresponding tasks. Every model includes drone volleyball 1v1.</li><li>Simulation only. Real-robot transfer, safety and contact forces were not evaluated.</li></ul>
+    <ul><li>One selected result per model and task; infrastructure retries are not counted twice.</li><li>Reasoning effort, batches and non-action protocols differ across models; interpret scores with their experimental settings.</li><li data-latest="compare" hidden></li><li><span data-summary="adjudicated"></span></li><li>The completed Shell-on cohort is used for the corresponding tasks. Every model includes drone volleyball 1v1.</li><li>Simulation only. Real-robot transfer, safety and contact forces were not evaluated.</li></ul>
   </section>
 </main>
 <footer>RobotWorld · Preliminary research notes grounded in recorded experiments · <a href="/">Home</a></footer>
 <script src="/assets/js/player.js?v=20261126"></script>
-<script src="/assets/js/blog.js?v=20261126"></script>
+<script src="/assets/js/blog.js?v=20261127a"></script>
 <script src="/assets/js/charts.js?v=20261007-outcomes"></script>
 </body>
 </html>

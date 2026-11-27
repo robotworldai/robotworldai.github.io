@@ -20,7 +20,7 @@
     <p class="num">RobotWorld · 实验报告 01 · 预评测</p>
     <h1>一个 agent，84 道机器人任务</h1>
     <p class="dek">机械臂、灵巧手、家居机器人、足式机器人、小车和无人机。多模态模型，同一套工具，没有示范，也没有微调。</p>
-    <p class="byline">2026 年 10 月 4 日 · RobotWorld 团队 · 数据快照 <span data-updated>2026-10-04 12:52（北京时间）</span></p>
+    <p class="byline">2026 年 10 月 4 日（11 月 27 日更新）· RobotWorld 团队 · 数据快照 <span data-updated>2026-10-04 12:52（北京时间）</span></p>
   </header>
 
   <figure class="post-video">
@@ -32,7 +32,7 @@
     <h2>要点</h2>
     <p>每道任务按 0 或 1 分计分。下列统计与主页使用同一份结果数据。</p><ul class="tldr" data-summary="tldr"></ul>
     <p>RobotWorld 想回答一个简单的问题：把机器人当成一组工具交给通用多模态 agent，它能不能把活干完？agent 看到相机画面和机器人状态，发出动作，收到执行回执；最后由一个它看不到的私有评分器判分。</p>
-    <p>模型在不同批次中运行，采用了不同推理档位。最终分数按各任务规定的预算计算。我们同时报告实验设置、结果和录像，为模型间的比较提供必要背景。</p>
+    <p>除标明“最新结果”的内容外，下文的图表和案例都来自本报告的五个模型。这些模型在不同批次中运行，采用了不同推理档位。最终分数按各任务规定的预算计算。我们同时报告实验设置、结果和录像，为模型间的比较提供必要背景。</p>
   </section>
 
   <section id="setup">
@@ -78,6 +78,7 @@
       <figcaption><b>各领域成功任务数</b><span>解出数 / 该领域题数</span></figcaption>
       <div class="chart-body"></div>
     </figure>
+    <p data-latest="domains" hidden></p>
   </section>
 
   <section id="overlap">
@@ -87,6 +88,7 @@
       <figcaption><b>谁解出了哪些题</b><span>GPT-6 Astra 对比 Opus 5.5</span></figcaption>
       <div class="chart-body"></div>
     </figure>
+    <p data-latest="overlap" hidden></p>
   </section>
 
   <section id="success">
@@ -146,12 +148,12 @@
 
   <section id="limitations">
     <h2>局限</h2>
-    <ul><li>每个模型每题采用一条结果；基础设施重跑不重复计分。</li><li>各模型的推理强度、批次和非动作协议存在差异，应结合实验设置解释分数。</li><li><span data-summary="adjudicated"></span></li><li>对应任务使用已完成的 Shell-on 批次，所有模型均包含无人机排球 1v1。</li><li>仅在仿真中测试，没有评估真机迁移、安全性和接触力。</li></ul>
+    <ul><li>每个模型每题采用一条结果；基础设施重跑不重复计分。</li><li>各模型的推理强度、批次和非动作协议存在差异，应结合实验设置解释分数。</li><li data-latest="compare" hidden></li><li><span data-summary="adjudicated"></span></li><li>对应任务使用已完成的 Shell-on 批次，所有模型均包含无人机排球 1v1。</li><li>仅在仿真中测试，没有评估真机迁移、安全性和接触力。</li></ul>
   </section>
 </main>
 <footer>RobotWorld · 基于真实实验记录的预评测研究笔记 · <a href="/zh/">首页</a></footer>
 <script src="/assets/js/player.js?v=20261126"></script>
-<script src="/assets/js/blog.js?v=20261126"></script>
+<script src="/assets/js/blog.js?v=20261127a"></script>
 <script src="/assets/js/charts.js?v=20261007-outcomes"></script>
 </body>
 </html>
