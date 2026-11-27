@@ -1,5 +1,5 @@
 'use strict';
-// In-page recording viewer. The demo never links to the internal trajectory review.
+// In-page recording viewer.
 window.RWPlayer = (() => {
   const zh = document.documentElement.lang.startsWith('zh');
   const t = (en, cn) => zh ? cn : en;
