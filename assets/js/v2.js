@@ -16,7 +16,7 @@
   const PAPER_VENDOR = {Astra: 'openai', Opus: 'anthropic', K3: 'moonshot', DPSK: 'deepseek', Gemini: 'google'};
   // Paper models listed next to the CLI-agent results, which already include Opus 5.5 and DeepSeek V4.1 Flash.
   const PAPER_ROWS = ['Astra', 'K3', 'Gemini'];
-  const PAPER_AGENT = {Astra: 'Codex · xhigh', K3: 'Claude Code · high/xhigh', Gemini: 'Antigravity · high'};
+  const PAPER_AGENT = {Astra: 'Codex · xhigh', K3: 'Claude Code · xhigh', Gemini: 'Antigravity · high'};
   const UPSTREAM = {
     robodojo: 'https://github.com/RoboDojo-Benchmark/RoboDojo', robolab: 'https://github.com/NVlabs/RoboLab',
     bench2dex: 'https://github.com/Bench2Dex/Bench2Dex', ai_cps: 'https://github.com/zhehuazhou/ai-cps-robotics-benchmark',
