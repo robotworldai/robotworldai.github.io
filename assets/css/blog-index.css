@@ -2,6 +2,7 @@
 .blog-index li{display:grid;grid-template-columns:140px minmax(0,1fr);gap:8px 28px;margin:0;padding:30px 0;border-bottom:1px solid var(--line)}
 .blog-index .meta{margin:4px 0 0;font:12px/1.8 var(--mono);color:var(--muted)}
 .blog-index .meta b{display:block;font:600 13px/1.6 var(--sans);letter-spacing:.14em;color:var(--ink)}
+.blog-index .new{display:block;width:max-content;margin-top:8px;padding:0 8px;border:1px solid var(--accent);border-radius:999px;font:600 11px/1.7 var(--sans);letter-spacing:.06em;color:var(--accent)}
 .blog-page .blog-index h2{margin:0 0 10px;font-size:clamp(22px,2.6vw,28px)}
 .blog-index h2 a{text-decoration:none}
 .blog-index .summary{margin:0 0 12px;color:var(--muted)}
