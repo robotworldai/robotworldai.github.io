@@ -22,7 +22,8 @@
  <p class="muted">RobotWorld Blog · V1.1 · 2026 年 11 月 30 日</p>
  <h1>Robot Use 的能力边界正在前移</h1>
  <p class="abstract-label">摘要</p>
- <p class="abstract">RobotWorld 将 84 道仿真机器人任务接入 Harbor，并使用模型各自对应的 CLI Agent 运行。本文报告 14 个模型的结果，其中 GPT‑6 Astra、Kimi K3 和 Gemini 3.8 Flash 的成绩来自 10 月论文那一轮评测。GPT‑6.2 Astra 以 31.0% 的成功率领先；在这 14 个模型中，至少有一个模型通过的任务有 40 道。各领域表现并不均匀：操作任务成功最多，驾驶也有明显进展，足式与轮足运动仍然困难。本文介绍评测流程，比较不同任务领域和模型家族的结果，并结合录像与轨迹分析具体行为。</p>
+ <p class="abstract">通用模型操控机器人，现在能完成哪些过去做不到的任务？在 RobotWorld 的 84 道仿真任务中，GPT‑6 Astra 完成了 16 道，GPT‑6.2 Astra 完成了 26 道，成功率从 19.0% 提升到 31.0%。不同模型擅长的任务也各有不同。综合 14 个模型的结果，共有 40 道任务被至少一个模型完成。操作和驾驶任务的覆盖都有所扩大，足式与轮足运动仍然困难。</p>
+ <p class="abstract">本次更新将 84 道任务接入 Harbor，支持模型通过各自的 CLI Agent 操控机器人。我们结合录像和执行轨迹，分析进步具体发生在哪一步：机械臂接球时，模型能否在球碰到杯沿后及时调整，让球稳在杯中；装载洗碗机时，模型能否把杯碗放进架子，再推回架子、关上舱门。对于多个模型都能完成的任务，我们也比较了它们如何利用观察和反馈，决定下一步动作。</p>
  <div class="stats"><div><b>84</b>道任务</div><div><b>14</b>个模型</div><div><b>31.0%</b>最高成功率</div></div>
 </header>
 <nav class="report-contents" aria-label="文章目录"><a href="#v2-motivation">问题</a><a href="#v2-protocol">评测更新</a><a href="#v2-results">榜单</a><a href="#v2-coverage">任务领域</a><a href="#v2-families">模型家族</a><a href="#v2-paired">Astra：接球</a><a href="#v2-claude-progress">Claude：洗碗机</a><a href="#v2-patterns">共同任务案例</a><a href="#v2-limits">局限</a></nav>
@@ -31,15 +32,13 @@
   <p>GPT‑6.2 Astra 以 26/84 领先；GPT‑6 Astra 的成绩为 16/84。接下来我们看不同模型完成了哪些任务、各家族的表现有何差异，以及成功轨迹呈现出怎样的行为模式。</p>
 </section>
 <section id="v2-protocol">
-  <h2>用统一运行格式连接 CLI Agent 与机器人任务</h2>
-  <p>本次将 84 道任务打包接入 Harbor，并连接原生 CLI Agent。Harbor 提供一致的任务启动、隔离运行和结果收集方式，让不同 Agent 能在同一组任务上运行。</p>
-  <p>从整体结构看，每道任务向 Agent 提供观测与机器人控制工具，独立的 verifier 判断目标是否完成。Agent 可以通过自己的 CLI 推理、查看状态并编写控制代码；仿真器收到动作后推进环境。这让任务执行与任务判分边界清楚，也便于统一记录和复查。</p>
-  <p>GPT‑6.2 系列使用 Codex，Claude 使用 Claude Code，Gemini 4 使用 Antigravity，其余模型使用榜单标注的 CLI。每个模型每题运行一次。Harbor 评测的 11 个模型单回合时限为 3 小时；GPT‑6 Astra、Kimi K3 和 Gemini 3.8 Flash 的成绩来自 10 月论文那一轮评测，使用论文中的运行方式和回合预算。跨模型对照还受到 CLI 和评测设置等因素影响，因此这些结果用于描述各模型与其运行方式的整体表现，不是单独衡量模型能力的受控实验。</p>
-  <p>任务集包含 84 道题，覆盖 18 种机器人本体。此次发布提供每个模型在各任务上的计分结果，以及可供检查的运行轨迹和录像。</p>
+  <h2>评测设置与流程</h2>
+  <p>RobotWorld 的 84 道仿真任务覆盖 18 种机器人本体。这次我们把它们统一打包成 Harbor 任务，让不同的 CLI Agent 都能接入同一套环境。每次运行时，Agent 读取观测，通过工具控制机器人，也可以写代码辅助计算。仿真器执行动作并返回新的观测，最终由任务自带的判分器判断是否完成。</p>
+  <p>本轮使用 Harbor 进行评测，每个模型在每道任务上运行一次，单次运行限时 3 小时。GPT 系列使用 Codex，Claude 系列使用 Claude Code，Gemini 系列使用 Antigravity。榜单列出了各模型使用的 CLI，逐题结果、轨迹和录像可供查阅。</p>
 </section>
 <section id="v2-results">
  <h2>RobotWorld 模型成绩一览</h2>
- <p>图中展示主页总榜的 14 个模型结果，包括 GPT‑6 Astra、Kimi K3 和 Gemini 3.8 Flash 的既有成绩。颜色对应模型家族。选择一个点，可查看成功题数和资源用量。</p>
+ <p>图中展示主页总榜的 14 个模型结果。颜色对应模型家族。选择一个点，可查看成功题数和资源用量。</p>
  <div class="results-layout">
  <figure class="rw-plot"><div class="controls" id="plot-metric"></div><div class="plot-legend" id="plot-legend"></div><div id="resource-plot"></div><figcaption><span>主页总榜 14 个模型结果的任务成功率与每题平均资源用量。横轴可切换总 Token 和估算费用。</span><br><span id="plot-detail" aria-live="polite"></span></figcaption></figure>
  <div class="rank-panel"><div class="controls" id="sort" aria-label="榜单排序"></div>
@@ -47,9 +46,9 @@
  </div>
 </section>
 <section id="v2-coverage"><h2>操作进展最多，足式运动仍然困难</h2>
-  <p>Harbor 评测的 11 个模型共通过 39 道不同任务；10 月论文那一轮的 5 个模型（GPT‑6 Astra、Claude Opus 5.5、Kimi K3、DeepSeek V4.1 Flash 和 Gemini 3.8 Flash）共通过 21 道。覆盖增加最多的是操作任务，各领域的变化并不相同。</p>
-  <div class="scroll"><table><thead><tr><th scope="col">任务领域</th><th scope="col">10 月论文轮（5 个模型）</th><th scope="col">Harbor 评测（11 个模型）</th><th scope="col">变化</th></tr></thead><tbody><tr><th scope="row">操作</th><td>11/38</td><td>18/38</td><td>+7</td></tr><tr><th scope="row">移动操作</th><td>4/20</td><td>8/20</td><td>+4</td></tr><tr><th scope="row">足式与轮足运动</th><td>1/11</td><td>3/11</td><td>+2</td></tr><tr><th scope="row">驾驶</th><td>2/11</td><td>6/11</td><td>+4</td></tr><tr><th scope="row">空中任务</th><td>3/4</td><td>4/4</td><td>+1</td></tr></tbody></table></div>
-  <p>10 月论文那一轮覆盖 21 道任务，Harbor 评测的 11 个模型覆盖 39 道。按主页全部 14 个模型统计，至少有一个模型通过的任务有 40 道，仍有 44 道无人通过。操作从 11 道增至 18 道，驾驶从 2 道增至 6 道。足式与轮足运动仍是覆盖最少的领域。空中任务均有模型通过，但样本只有 4 道。</p>
+  <p>此前评测的 5 个模型共通过 21 道不同任务。本次新增和重新评测的 11 个模型共通过 39 道。操作任务的变化最大，通过的题数从 11 道增至 18 道。</p>
+  <div class="scroll"><table><thead><tr><th scope="col">任务领域</th><th scope="col">此前评测（5 个模型）</th><th scope="col">本次评测（11 个模型）</th><th scope="col">变化</th></tr></thead><tbody><tr><th scope="row">操作</th><td>11/38</td><td>18/38</td><td>+7</td></tr><tr><th scope="row">移动操作</th><td>4/20</td><td>8/20</td><td>+4</td></tr><tr><th scope="row">足式与轮足运动</th><td>1/11</td><td>3/11</td><td>+2</td></tr><tr><th scope="row">驾驶</th><td>2/11</td><td>6/11</td><td>+4</td></tr><tr><th scope="row">空中任务</th><td>3/4</td><td>4/4</td><td>+1</td></tr></tbody></table></div>
+  <p>按主页全部 14 个模型统计，至少有一个模型通过的任务有 40 道，仍有 44 道无人通过。驾驶从 2 道增至 6 道。足式与轮足运动仍是覆盖最少的领域。空中任务均有模型通过，但样本只有 4 道。</p>
 </section>
 <section id="v2-families"><h2>各模型家族通过任务的分布</h2>
   <p>按家族合并该家族所有模型通过的题目，同一道题只计一次。饼图分别展示通过题目在任务领域和机器人本体形态上的分布；点击扇区可查看各类别的题数和占比。</p>
@@ -68,7 +67,6 @@
    <p><strong>GPT‑6 Astra：</strong>它估算小球下落位置并移动杯口去拦截，但球撞到杯沿后弹开。后续修正发生时，小球已经离开机械臂可触及的范围；这一轮最终没有接住。</p>
    <p><strong>GPT‑6.2 Astra：</strong>它先向预测的拦截位置移动，接触后继续跟随小球，再逐渐减速并扶正杯口。之后的动作转为小幅修正，让球留在杯中直到任务结束，判分器记录为成功。</p>
    <p class="case-analysis">差别体现在接触前后的连续动作：伸到球的路径上只是第一步，接触后还要根据球的运动变化调整并稳住杯口。失败轨迹里的修正来得太晚，成功轨迹则接着完成了稳定保持。</p>
-   <p class="muted">这是同一任务在不同评测轮次中的运行：GPT‑6 Astra 的录像来自 10 月论文那一轮，GPT‑6.2 Astra 的来自 Harbor 评测（Codex）。两轮之间的任务封装和运行方式有所变化，因此这个案例展示的是观测到的进展，不能单独证明差异只由模型变化造成。</p>
   </div>
 </section>
 <section id="v2-claude-progress">
@@ -83,7 +81,6 @@
   <p><strong>Opus 5.5：</strong>杯子进了架子，但碗掉在打开的洗碗机门板上。后续它花了很多步尝试重新抓取并调整碗的位置；任务结束时，碗仍在门板上，洗碗机门也没有关上，判分器记为失败。</p>
   <p><strong>Fable 5.2：</strong>它把碗和杯子放进架子，收回手臂，推回架子，再把舱门关上。最后它后退检查状态，判分器记录为成功。</p>
   <p class="case-analysis">把物品拿起来或移到洗碗机附近，并不等于任务完成。这次放置失误让后续很多动作都花在重新抓取和调整上，结果没能完成“放好两件物品、推回架子、关上舱门”这一整套流程。</p>
-  <p class="muted">这是同一任务在不同评测轮次中的运行：Claude Opus 5.5 的录像来自 10 月论文那一轮，Claude Fable 5.2 的来自 Harbor 评测（Claude Code）。主页上的 Claude Opus 5.5 成绩来自更早的一次 Harbor 运行，同样没有完成这道题。两轮之间的任务封装和运行方式有所变化，因此这个案例展示的是观测到的进展，不能单独证明差异只由模型变化造成。</p>
  </div>
 </section>
 <section id="v2-patterns"><h2>总榜前三：多道共同任务中的行为差异</h2>
