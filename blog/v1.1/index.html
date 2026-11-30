@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self'; media-src 'self'; style-src 'self'; script-src 'self'; connect-src 'self'; base-uri 'none'; object-src 'none'">
+<title>The frontier of robot use is moving · RobotWorld Blog</title>
+<link rel="stylesheet" href="/assets/css/home.css">
+<link rel="stylesheet" href="/assets/css/theme.css?v=20261008-wechat">
+<link rel="stylesheet" href="/assets/css/v2.css?v=20261126e">
+<link rel="stylesheet" href="/assets/css/blog.css?v=20261126">
+<link rel="stylesheet" href="/assets/css/charts.css?v=20261126">
+<script src="/assets/js/theme.js?v=20261127"></script>
+<link rel="stylesheet" href="/assets/css/blog-v2-report.css?v=16">
+</head>
+<body class="blog-page v2 rw-report">
+<nav class="topnav"><a class="brand" href="/">RobotWorld</a><div class="page-tabs"><a href="/">Home</a><a href="/blog/" aria-current="page">Blog</a></div><div><a href="/blog/v1.1/zh/">中文</a></div></nav>
+
+<main class="post">
+<div id="rw-update">
+<header>
+ <p class="muted">RobotWorld Blog · V1.1 · November 30, 2026</p>
+ <h1>The frontier of robot use is moving</h1>
+ <p class="abstract-label">Abstract</p>
+ <p class="abstract">We report results for 14 models across 84 simulated robot tasks: 11 models evaluated with a Harbor-based pipeline and each model’s associated CLI agent, plus GPT‑6 Astra, Kimi K3, and Gemini 3.8 Flash results from the October paper round. GPT‑6.2 Astra leads with 26 solved tasks (31.0%). Results vary by domain: manipulation has the broadest coverage, driving also has several successful models, and legged control remains difficult. We compare model families and examine selected behaviors through recorded trajectories.</p>
+ <div class="stats"><div><b>84</b> tasks</div><div><b>14</b> models shown</div><div><b>31.0%</b> top success rate</div></div>
+</header>
+<nav class="report-contents" aria-label="Article sections"><a href="#v2-motivation">Question</a><a href="#v2-protocol">Evaluation update</a><a href="#v2-results">Leaderboard</a><a href="#v2-coverage">Task domains</a><a href="#v2-families">Model families</a><a href="#v2-paired">Astra: ball catching</a><a href="#v2-claude-progress">Claude: dishwasher</a><a href="#v2-patterns">Shared-task cases</a><a href="#v2-limits">Limitations</a></nav>
+<section id="v2-motivation">
+  <h2>What can these models do?</h2>
+  <p>GPT‑6.2 Astra leads with 26/84; GPT‑6 Astra scores 16/84. We examine which tasks each model completes, how model families differ, and what behaviors appear in their trajectories.</p>
+</section>
+<section id="v2-protocol">
+  <h2>A common run format for agents and robot tasks</h2>
+  <p>We package the 84 tasks for Harbor and connect them to native CLI agents. Harbor provides a consistent way to launch an agent inside an isolated task environment, preserve the run record, and collect the task result.</p>
+  <p>At a high level, each task exposes observations and robot-control tools to the agent, while a separate verifier determines whether the goal was met. The agent can reason, inspect, and write control code through its CLI; the simulator advances when it receives an action. This keeps task execution and scoring explicit and makes it easier to compare different agent interfaces on the same task suite.</p>
+  <p>GPT‑6.2 models use Codex, Claude models use Claude Code, Gemini 4 models use Antigravity, and the remaining entries use the CLI listed in the leaderboard. Each model has one scored attempt per task. The 11 models evaluated with Harbor run with a three-hour episode limit; the GPT‑6 Astra, Kimi K3, and Gemini 3.8 Flash results come from the October paper round, which used the paper’s runtime and episode budgets. Scores also reflect differences in CLI and evaluation settings, so they describe each model together with its runtime setup rather than isolating model capability alone.</p>
+  <p>The suite contains 84 tasks spanning 18 robot embodiments. The release includes one scored result per model and task, with trajectories and videos for inspection.</p>
+</section>
+<section id="v2-results">
+ <h2>Model results across RobotWorld</h2>
+ <p>The chart shows all 14 model results on the homepage leaderboard, including GPT‑6 Astra, Kimi K3, and Gemini 3.8 Flash. Colors identify model families. Select a point to see its score and resource use.</p>
+ <div class="results-layout">
+ <figure class="rw-plot"><div class="controls" id="plot-metric"></div><div class="plot-legend" id="plot-legend"></div><div id="resource-plot"></div><figcaption><span>Task success and mean resource use per task for the 14 model results shown on the homepage leaderboard. The horizontal axis switches between total tokens and estimated cost.</span><br><span id="plot-detail" aria-live="polite"></span></figcaption></figure>
+ <div class="rank-panel"><div class="controls" id="sort" aria-label="Sort leaderboard"></div>
+ <div class="scroll" tabindex="0"><table><thead><tr><th scope="col">Model</th><th scope="col">Success rate</th><th scope="col">Token / task</th><th scope="col">USD / task</th></tr></thead><tbody id="rankings"></tbody></table></div></div>
+ </div>
+</section>
+<section id="v2-coverage"><h2>Manipulation added the most coverage; locomotion remains difficult</h2>
+  <p>The 11 models evaluated with Harbor pass 39 distinct tasks, compared with 21 passed by the five models in the October paper round (GPT‑6 Astra, Claude Opus 5.5, Kimi K3, DeepSeek V4.1 Flash, and Gemini 3.8 Flash). Gains differed across task domains.</p>
+  <div class="scroll"><table><thead><tr><th scope="col">Task domain</th><th scope="col">October paper round (5 models)</th><th scope="col">Harbor evaluation (11 models)</th><th scope="col">Change</th></tr></thead><tbody><tr><th scope="row">Manipulation</th><td>11/38</td><td>18/38</td><td>+7</td></tr><tr><th scope="row">Mobile manipulation</th><td>4/20</td><td>8/20</td><td>+4</td></tr><tr><th scope="row">Legged and wheel-legged motion</th><td>1/11</td><td>3/11</td><td>+2</td></tr><tr><th scope="row">Driving</th><td>2/11</td><td>6/11</td><td>+4</td></tr><tr><th scope="row">Aerial</th><td>3/4</td><td>4/4</td><td>+1</td></tr></tbody></table></div>
+  <p>The October paper round covers 21 tasks and the 11 Harbor-evaluated models cover 39. Counting all 14 models on the leaderboard, 40 tasks have at least one pass and 44 remain unsolved. Manipulation coverage rises from 11 to 18 tasks and driving from 2 to 6. Legged and wheel-legged motion remains the least-covered domain. All four aerial tasks have a pass, though the sample is small.</p>
+</section>
+<section id="v2-families"><h2>What each model family has solved</h2>
+  <p>For each family, we combine the tasks passed by all of its models and count each task once. The pies show the distribution of unique passed tasks by domain and robot embodiment; click a slice to see its count and share.</p>
+  <h3>By task domain</h3><div class="distribution-legend" id="domain-legend"></div><div class="distribution-grid" id="domain-pies"></div><p class="distribution-detail" id="domain-detail" aria-live="polite">Click a slice to see the family’s task count and share in that domain.</p>
+  <h3>By robot embodiment</h3><div class="distribution-legend" id="embodiment-legend"></div><div class="distribution-grid" id="embodiment-pies"></div><p class="distribution-detail" id="embodiment-detail" aria-live="polite">Click a slice to see the family’s task count and share for that embodiment.</p>
+ </section>
+ <section id="v2-paired">
+  <h2>Ball catching: from a missed interception to a stable catch</h2>
+  <p>GPT‑6 Astra missed the ball in the Franka ball-catching task; GPT‑6.2 Astra completed it. The two trajectories show how the run changes after the ball reaches the cup.</p>
+  <div class="pair-panel">
+   <div class="pair-grid">
+    <figure><figcaption>GPT‑6 Astra · failed</figcaption><video controls playsinline preload="metadata" src="/assets/recordings/v2/family-pairs/gpt6-franka-catching-fail.mp4"></video></figure>
+    <figure><figcaption>GPT‑6.2 Astra · passed</figcaption><video controls playsinline preload="metadata" src="/assets/recordings/v2/family-pairs/gpt62-franka-catching-pass.mp4"></video></figure>
+   </div>
+   <h3>What the trajectories show</h3>
+   <p><strong>GPT‑6 Astra:</strong> It estimates where the ball will descend and moves the cup toward that point, but the ball strikes the rim and deflects away. Later corrections come after the ball has moved beyond the arm’s reachable area; the run ends without a catch.</p>
+   <p><strong>GPT‑6.2 Astra:</strong> It moves toward the predicted interception, follows the ball through contact, then brakes the arm and gradually levels the cup. Later actions make smaller corrections to keep the ball inside through the end of the episode; the verifier records success.</p>
+   <p class="case-analysis">The visible difference is in the whole sequence around contact: reaching the ball is only the first part. The controller also has to respond to the ball’s changed motion and stabilize the cup afterward. In the failed run, the correction comes too late; in the successful run, the trajectory continues into a sustained hold.</p>
+   <p class="muted">These are runs of the same task from different evaluation rounds: the GPT‑6 Astra recording comes from the October paper round, and the GPT‑6.2 Astra recording from the Harbor evaluation with Codex. The task packaging and runtime changed between rounds, so this pair illustrates observed progress but does not isolate the model change as the only cause.</p>
+  </div>
+</section>
+<section id="v2-claude-progress">
+ <h2>Loading the dishwasher: where a long manipulation run can get stuck</h2>
+ <p>Claude Opus 5.5 and Claude Fable 5.2 were evaluated on the RoboCasa task of putting a cup and bowl in the dishwasher and closing it. Their recordings show different outcomes at the recovery and task-completion stages.</p>
+ <div class="pair-panel">
+  <div class="pair-grid">
+   <figure><figcaption>Claude Opus 5.5 · not completed</figcaption><video controls playsinline preload="metadata" src="/assets/recordings/v2/family-pairs/opus55-dishwasher-fail.mp4"></video></figure>
+   <figure><figcaption>Claude Fable 5.2 · completed</figcaption><video controls playsinline preload="metadata" src="/assets/recordings/v2/family-pairs/fable52-dishwasher-pass.mp4"></video></figure>
+  </div>
+  <h3>What the trajectories show</h3>
+  <p><strong>Opus 5.5:</strong> The cup reaches the rack, but the bowl falls onto the open dishwasher door. Opus spends many later actions trying to recover and reposition the bowl. When the run ends, the bowl is still on the door and the dishwasher door remains open; the verifier records a failure.</p>
+  <p><strong>Fable 5.2:</strong> It places the bowl and cup in the rack, withdraws the arm, pushes the rack inward, and then pushes the door closed. It backs away to check the final state, and the verifier records success.</p>
+  <p class="case-analysis">The task is not finished when the objects are merely picked up or moved near the dishwasher. Here, a placement error redirected many later actions toward recovery, and the full sequence—placing both items, pushing in the rack, and closing the door—remained unfinished.</p>
+  <p class="muted">These are runs of the same task from different evaluation rounds: the Claude Opus 5.5 recording comes from the October paper round, and the Claude Fable 5.2 recording from the Harbor evaluation with Claude Code. The Claude Opus 5.5 entry on the leaderboard comes from an earlier Harbor run, which also did not complete this task. The task packaging and runtime changed between rounds, so this pair illustrates observed progress but does not isolate the model change as the only cause.</p>
+ </div>
+</section>
+<section id="v2-patterns"><h2>Top three: behavior across shared tasks</h2>
+  <p>GPT‑6.2 Astra (26/84), Claude Fable 5.2 (24/84), and Gemini 4 Neon (23/84) share 13 successful tasks. Here we look at three of them: catching a falling ball, stacking blocks in a specified order, and keeping a ball aloft. The scene and task instance are the same across each set of recordings; the outcomes are verified successes.</p>
+  <h3>Choose a shared task and model</h3><div class="controls" id="top-three-task-controls" aria-label="Select a shared task"></div><div class="controls" id="top-three-controls" aria-label="Select a model recording"></div><p id="top-three-analysis" class="pattern-analysis" aria-live="polite"></p><article class="case pattern-player" id="top-three-player" aria-live="polite"></article>
+ </section>
+<section id="v2-limits">
+ <h2>What's Next</h2>
+  <p>RobotWorld currently pauses the simulation while the agent is reasoning. In contrast, the physical world continues to evolve, placing greater demands on an agent's ability to perceive, reason, and act in real time. Meanwhile, as models become more capable, existing evaluation tasks may quickly approach saturation. Going forward, we plan to explore real-time evaluation and the asynchronous agent infrastructure needed to support it.</p>
+  <p>At the task level, we also aim to move beyond relatively basic Robot Use tasks toward real-world productivity scenarios. By designing more complex, practically meaningful, and long-horizon tasks that encompass end-to-end workflows, we will explore <strong>Physical Cowork</strong>, moving from isolated robotic operations toward accomplishing meaningful work in the physical world.</p>
+ <p><a href="/#leaderboard">See the RobotWorld leaderboard and evaluation protocol</a></p>
+</section>
+</div>
+<span id="first-release"></span><span id="tldr"></span><span id="setup"></span><span id="findings"></span><span id="findings-title"></span><span id="results"></span><span id="chart-models"></span><span id="chart-domains"></span><span id="overlap"></span><span id="chart-overlap"></span><span id="success"></span><span id="visual-estimation"></span><span id="sustained-control"></span><span id="failures"></span><span id="interaction"></span><span id="time"></span><span id="explore"></span><span id="limitations"></span><p><a id="rw-archive" href="/blog/v1/">Read V1: the earlier report and trajectory analysis</a></p>
+</main>
+<footer>RobotWorld · Preliminary research notes grounded in recorded experiments · <a href="/">Home</a></footer>
+<script src="/assets/js/blog-v2-report.js?v=15"></script>
+</body>
+</html>

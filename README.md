@@ -13,7 +13,9 @@ Serve this repository at the site root; local URLs are root-relative.
 ```text
 index.html          English homepage
 zh/                 Chinese homepage
-blog/               English blog; Chinese blog in blog/zh/
+blog/               Blog index; Chinese index in blog/zh/
+  v1/, v1.1/        Blog posts, each with a zh/ version
+  archive/          Redirects to blog/v1/
 showreel/           Showreel pages
 data/               Results, usage summaries, and media tile indexes
 assets/
